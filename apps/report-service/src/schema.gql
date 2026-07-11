@@ -1,0 +1,61 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Report {
+  id: ID!
+  topic: String!
+  status: ReportStatus!
+  content: String
+  createdAt: DateTime!
+  createdBy: String!
+  owner: UserType
+}
+
+enum ReportStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type ReportEdge {
+  cursor: String!
+  node: Report!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+type ReportConnection {
+  edges: [ReportEdge!]!
+  pageInfo: PageInfo!
+}
+
+type UserType {
+  id: ID!
+  name: String!
+  email: String!
+}
+
+type Query {
+  reportsPaginated(first: Int = 5, after: String): ReportConnection!
+  reports: [Report!]!
+  report(id: ID!): Report!
+}
+
+type Mutation {
+  createReport(input: CreateReportInput!): Report!
+  updateReportStatus(id: ID!, status: ReportStatus!): Report!
+}
+
+input CreateReportInput {
+  topic: String!
+}

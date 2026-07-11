@@ -11,9 +11,11 @@ import { UsersService } from '../users/users.service';
 import { UserLoader } from '../users/user.loader';
 import { UserType } from '../users/user.type';
 import { encodeCursor, decodeCursor } from './utils/cursor.util';
+import { AgentClientService } from '../agent/agent-client.service';
+import { AuthGuard } from './guards/auth.guard';
 
 @Resolver(() => Report)
-@UseGuards(ApiKeyGuard)
+@UseGuards(AuthGuard)
 @UseInterceptors(LoggingInterceptor)
 @UseFilters(GqlHttpExceptionFilter)
 export class ReportsResolver {
@@ -21,6 +23,7 @@ export class ReportsResolver {
     private readonly reportsService: ReportsService,
     private readonly usersService: UsersService,
     private readonly userLoader: UserLoader,
+    private readonly agentClientService: AgentClientService,
   ) {}
 
   @Query(() => ReportConnection)
@@ -71,8 +74,14 @@ export class ReportsResolver {
   }
 
   @Mutation(() => Report)
-  createReport(@Args('input') input: CreateReportInput): Report {
-    return this.reportsService.create(input.topic);
+  async createReport(@Args('input') input: CreateReportInput): Promise<Report> {
+    const report = this.reportsService.create(input.topic);
+
+    // Fire-and-forget — emit to Redis, don't await
+    // createReport returns IMMEDIATELY with status: PENDING
+    this.agentClientService.triggerResearch(report.id, report.topic);
+
+    return report;
   }
 
   @Mutation(() => Report)

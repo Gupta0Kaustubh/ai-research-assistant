@@ -76,3 +76,39 @@ npm run test:e2e    # end-to-end GraphQL tests
 - Agent service: web search + RAG via MCP
 - Auth/User service: JWT-based authentication replacing the stub API key
 - API Gateway: routing between microservices
+
+
+## Running with Docker (recommended)
+
+### Prerequisites
+- Docker Desktop installed and running
+
+### Start everything
+```bash
+docker-compose up --build
+```
+
+All services start automatically:
+- API Gateway: http://localhost:3000
+- Auth Service: http://localhost:3001 (internal)
+- Report Service: http://localhost:3002 (internal)
+- Agent Service: http://localhost:3003 (internal)
+
+### Test the stack
+```bash
+# Get a token
+curl -X POST http://localhost:3000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "test@test.com", "password": "password123"}'
+
+# Create a report (use token from above)
+curl -X POST http://localhost:3000/graphql \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer fake-jwt-token-for-testing" \
+  -d '{"query": "mutation { createReport(input: { topic: \"AI safety\" }) { id topic status } }"}'
+```
+
+### Stop everything
+```bash
+docker-compose down
+```
